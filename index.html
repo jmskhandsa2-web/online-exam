@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online MCQ Examination</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+    .header {
+      background: #1e3a8a;
+      color: #ffffff;
+      padding: 18px 24px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #dbeafe;
+    }
+    .content {
+      padding: 24px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 520px) {
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #1e293b;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    input:focus {
+      outline: none;
+      border-color: #1e3a8a;
+    }
+    .btn {
+      background: #1e3a8a;
+      color: #ffffff;
+      border: none;
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn:hover {
+      background: #172554;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #e2e8f0;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .q-counter {
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .timer-box {
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .timer-box.danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+    .question-text {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .option-label:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    .option-label input {
+      transform: scale(1.15);
+      accent-color: #1e3a8a;
+    }
+    .score-banner {
+      background: #eff6ff;
+      border: 2px solid #1e3a8a;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .score-banner .big-score {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+    .summary-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed #cbd5e1;
+      font-size: 15px;
+    }
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+    .status-msg {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .error-msg {
+      color: #b91c1c;
+      font-size: 13px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Online Multiple Choice Examination</h1>
+      <p>30 Seconds Per Question • Automatic Progression & Instant Result</p>
+    </div>
+
+    <div class="content">
+      <!-- STEP 1: STUDENT DETAILS -->
+      <div id="details-screen">
+        <div id="form-error" class="error-msg" style="display: none;"></div>
+
+        <div class="form-group">
+          <label for="student-name">Full Name *</label>
+          <input type="text" id="student-name" placeholder="Enter your full name" required />
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="student-class">Class *</label>
+            <input type="text" id="student-class" placeholder="e.g., 6" required />
+          </div>
+
+          <div class="form-group">
+            <label for="student-section">Section *</label>
+            <input type="text" id="student-section" placeholder="e.g., A" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="student-roll">Roll Number *</label>
+          <input type="text" id="student-roll" placeholder="e.g., 14" required />
+        </div>
+
+        <button class="btn" onclick="startExam()">Start Examination</button>
+      </div>
+
+      <!-- STEP 2: QUESTIONS WITH 30-SECOND TIMER -->
+      <div id="exam-screen" style="display: none;">
+        <div class="top-bar">
+          <div class="q-counter" id="q-counter">Question 1 of 20</div>
+          <div class="timer-box" id="timer-box">Time Left: 30s</div>
+        </div>
+
+        <div class="question-text" id="question-text"></div>
+        <div class="options" id="options-box"></div>
+
+        <button class="btn" id="next-btn" onclick="handleNext()">Next Question</button>
+      </div>
+
+      <!-- STEP 3: INSTANT RESULT SCREEN -->
+      <div id="result-screen" style="display: none;">
+        <h2 style="margin-top: 0; color: #1e3a8a; text-align: center;">Examination Completed!</h2>
+
+        <div class="score-banner">
+          <div style="font-size: 14px; color: #334155; margin-bottom: 4px;">Your Score</div>
+          <div class="big-score" id="big-score-text">0 / 20</div>
+        </div>
+
+        <div class="summary-card" id="summary-box"></div>
+        <div class="status-msg" id="save-status">Saving your result...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. APNA GOOGLE APPS SCRIPT WEB APP URL YAHAN PASTE KAREIN
+    // =========================================================
+    const GOOGLE_SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxXoak75JnwjBi2_FWxsw2MNVe-XtMzz3nvM8kBRXRVnDgIBei2RBP60MsUlGsX01uu/exec";
+
+    // =========================================================
+    // 2. HAR QUESTION KA TIME (30 SECONDS)
+    // =========================================================
+    const SECONDS_PER_QUESTION = 30;
+
+    // =========================================================
+    // 3. 20 COMPUTER MCQ QUESTIONS (0=A, 1=B, 2=C, 3=D)
+    // =========================================================
+    const QUESTIONS = [
+      {
+        q: "1. Computer ka full form kya hai?",
+        options: [
+          "A) Common Operating Machine Particularly Used for Technology Education and Research",
+          "B) Central Processing Unit",
+          "C) Computer Machine",
+          "D) Common Machine"
+        ],
+        answer: 0
+      },
+      {
+        q: "2. Computer ka Father kise kehte hai?",
+        options: ["A) Bill Gates", "B) Charles Babbage", "C) Newton", "D) Einstein"],
+        answer: 1
+      },
+      {
+        q: "3. CPU ka full form kya hai?",
+        options: [
+          "A) Central Processing Unit",
+          "B) Computer Personal Unit",
+          "C) Central Personal Unit",
+          "D) Computer Processing Unit"
+        ],
+        answer: 0
+      },
+      {
+        q: "4. Computer me sabse main memory kaunsi hai?",
+        options: ["A) Hard Disk", "B) RAM", "C) Pen Drive", "D) CD"],
+        answer: 1
+      },
+      {
+        q: "5. RAM ka full form kya hai?",
+        options: [
+          "A) Random Access Memory",
+          "B) Read Access Memory",
+          "C) Run Access Memory",
+          "D) Rapid Access Memory"
+        ],
+        answer: 0
+      },
+      {
+        q: "6. Keyboard me kitne buttons hote hai? (Standard)",
+        options: ["A) 50", "B) 104", "C) 200", "D) 26"],
+        answer: 1
+      },
+      {
+        q: "7. Mouse kis kaam aata hai?",
+        options: [
+          "A) Type karne ke liye",
+          "B) Click aur Select karne ke liye",
+          "C) Print karne ke liye",
+          "D) Sound sunne ke liye"
+        ],
+        answer: 1
+      },
+      {
+        q: "8. MS Word kis kaam aata hai?",
+        options: [
+          "A) Photo edit karne ke liye",
+          "B) Letter / Document likhne ke liye",
+          "C) Game khelne ke liye",
+          "D) Video dekhne ke liye"
+        ],
+        answer: 1
+      },
+      {
+        q: "9. MS Excel kis kaam aata hai?",
+        options: [
+          "A) Hisab / Calculation ke liye",
+          "B) Photo banane ke liye",
+          "C) Song sunne ke liye",
+          "D) Chat karne ke liye"
+        ],
+        answer: 0
+      },
+      {
+        q: "10. Internet ka Father kise kehte hai?",
+        options: ["A) Vint Cerf", "B) Bill Gates", "C) Steve Jobs", "D) Mark Zuckerberg"],
+        answer: 0
+      },
+      {
+        q: "11. Google kya hai?",
+        options: ["A) Search Engine", "B) Game", "C) Mobile", "D) Computer"],
+        answer: 0
+      },
+      {
+        q: "12. Computer ko ON karne ko kya kehte hai?",
+        options: ["A) Shut Down", "B) Boot / Start", "C) Restart", "D) Log Out"],
+        answer: 1
+      },
+      {
+        q: "13. Computer ko BAND karne ko kya kehte hai?",
+        options: ["A) Start", "B) Restart", "C) Shut Down", "D) Boot"],
+        answer: 2
+      },
+      {
+        q: "14. 1 KB me kitne Byte hote hai?",
+        options: ["A) 100", "B) 1000", "C) 1024", "D) 500"],
+        answer: 2
+      },
+      {
+        q: "15. Printer kis kaam aata hai?",
+        options: [
+          "A) Paper par print nikalne ke liye",
+          "B) Photo khinchne ke liye",
+          "C) Video banane ke liye",
+          "D) Music bajane ke liye"
+        ],
+        answer: 0
+      },
+      {
+        q: "16. WWW ka full form kya hai?",
+        options: [
+          "A) World Wide Web",
+          "B) World Web Wide",
+          "C) Web World Wide",
+          "D) Wide World Web"
+        ],
+        answer: 0
+      },
+      {
+        q: "17. Email bhejne ke liye kya chahiye?",
+        options: ["A) Email ID", "B) Phone Number", "C) Aadhar Card", "D) PAN Card"],
+        answer: 0
+      },
+      {
+        q: "18. Computer me Photo kahan save hoti hai?",
+        options: [
+          "A) Folder / Memory me",
+          "B) Keyboard me",
+          "C) Mouse me",
+          "D) Speaker me"
+        ],
+        answer: 0
+      },
+      {
+        q: "19. Windows kya hai?",
+        options: ["A) Operating System", "B) Game", "C) Browser", "D) Virus"],
+        answer: 0
+      },
+      {
+        q: "20. Computer ka dimaag kise kehte hai?",
+        options: ["A) CPU ko", "B) Monitor ko", "C) Keyboard ko", "D) Mouse ko"],
+        answer: 0
+      }
+    ];
+
+    let studentInfo = {};
+    let currentIndex = 0;
+    let selectedAnswers = new Array(QUESTIONS.length).fill(null);
+    let timeLeft = SECONDS_PER_QUESTION;
+    let timerId = null;
+    let isSubmitted = false;
+
+    function startExam() {
+      const name = document.getElementById("student-name").value.trim();
+      const studentClass = document.getElementById("student-class").value.trim();
+      const section = document.getElementById("student-section").value.trim();
+      const rollNo = document.getElementById("student-roll").value.trim();
+      const errorBox = document.getElementById("form-error");
+
+      if (!name || !studentClass || !section || !rollNo) {
+        errorBox.textContent = "Please fill in Full Name, Class, Section, and Roll Number.";
+        errorBox.style.display = "block";
+        return;
+      }
+
+      errorBox.style.display = "none";
+      studentInfo = { name, studentClass, section, rollNo };
+      currentIndex = 0;
+      selectedAnswers = new Array(QUESTIONS.length).fill(null);
+      isSubmitted = false;
+
+      document.getElementById("details-screen").style.display = "none";
+      document.getElementById("exam-screen").style.display = "block";
+
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      clearInterval(timerId);
+      timeLeft = SECONDS_PER_QUESTION;
+      updateTimerDisplay();
+
+      const item = QUESTIONS[currentIndex];
+      document.getElementById("q-counter").textContent =
+        `Question ${currentIndex + 1} of ${QUESTIONS.length}`;
+      document.getElementById("question-text").textContent = item.q;
+
+      const optionsBox = document.getElementById("options-box");
+      optionsBox.innerHTML = "";
+
+      item.options.forEach((opt, idx) => {
+        const label = document.createElement("label");
+        label.className = "option-label";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "mcq-option";
+        radio.value = idx;
+        radio.checked = selectedAnswers[currentIndex] === idx;
+        radio.addEventListener("change", () => {
+          selectedAnswers[currentIndex] = idx;
+        });
+
+        const span = document.createElement("span");
+        span.textContent = opt;
+
+        label.appendChild(radio);
+        label.appendChild(span);
+        optionsBox.appendChild(label);
+      });
+
+      document.getElementById("next-btn").textContent =
+        currentIndex === QUESTIONS.length - 1 ? "Submit Exam" : "Next Question";
+
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          handleNext();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const timerBox = document.getElementById("timer-box");
+      timerBox.textContent = `Time Left: ${timeLeft}s`;
+      if (timeLeft <= 10) {
+        timerBox.classList.add("danger");
+      } else {
+        timerBox.classList.remove("danger");
+      }
+    }
+
+    function handleNext() {
+      clearInterval(timerId);
+      if (currentIndex < QUESTIONS.length - 1) {
+        currentIndex++;
+        loadQuestion();
+      } else {
+        submitExam();
+      }
+    }
+
+    function submitExam() {
+      if (isSubmitted) return;
+      isSubmitted = true;
+      clearInterval(timerId);
+
+      let score = 0;
+      QUESTIONS.forEach((item, idx) => {
+        if (selectedAnswers[idx] === item.answer) {
+          score++;
+        }
+      });
+
+      const total = QUESTIONS.length;
+
+      document.getElementById("exam-screen").style.display = "none";
+      document.getElementById("result-screen").style.display = "block";
+      document.getElementById("big-score-text").textContent = `${score} / ${total}`;
+
+      document.getElementById("summary-box").innerHTML = `
+        <div class="summary-row"><span><strong>Name:</strong></span><span>${escapeHtml(studentInfo.name)}</span></div>
+        <div class="summary-row"><span><strong>Class & Section:</strong></span><span>${escapeHtml(studentInfo.studentClass)} - ${escapeHtml(studentInfo.section)}</span></div>
+        <div class="summary-row"><span><strong>Roll No:</strong></span><span>${escapeHtml(studentInfo.rollNo)}</span></div>
+        <div class="summary-row"><span><strong>Total Score:</strong></span><span>${score} out of ${total}</span></div>
+      `;
+
+      sendResultToSheet({
+        name: studentInfo.name,
+        studentClass: studentInfo.studentClass,
+        section: studentInfo.section,
+        rollNo: studentInfo.rollNo,
+        score: score,
+        total: total
+      });
+    }
+
+    function sendResultToSheet(payload) {
+      const statusEl = document.getElementById("save-status");
+
+      if (!GOOGLE_SHEET_WEB_APP_URL || GOOGLE_SHEET_WEB_APP_URL === "PASTE_YOUR_WEB_APP_URL_HERE") {
+        statusEl.style.color = "#b91c1c";
+        statusEl.textContent = "Note: Web App URL is missing in index.html.";
+        return;
+      }
+
+      fetch(GOOGLE_SHEET_WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then(() => {
+          statusEl.style.color = "#15803d";
+          statusEl.textContent = "Result saved successfully!";
+        })
+        .catch(() => {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "Network error while saving result.";
+        });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
